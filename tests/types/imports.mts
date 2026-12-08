@@ -10,6 +10,20 @@ receiver.on('GGA', (fix: GGA) => {
   void latitude;
 });
 
+const checksum: string = GPS.Checksum('$PMTK220,1000');
+const destination: LatLon = GPS.Destination(48, 9, 90, 10);
+const satsUsed: number | null | undefined = receiver.state.satsUsed;
+
+receiver.once('HDT', record => {
+  const heading: number | null = record.heading;
+  void heading;
+});
+
+receiver.once('data', record => void record.raw);
+
 void namedReceiver;
+void checksum;
+void destination;
+void satsUsed;
 void point;
 void parsed;

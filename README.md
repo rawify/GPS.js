@@ -13,7 +13,7 @@ Project page: [raw.org/software/libraries/gps-js](https://raw.org/software/libra
 
 ## Installation
 
-GPS.js 0.9 requires Node.js 20 or newer.
+GPS.js requires Node.js 20 or newer.
 
 ```bash
 npm install gps
@@ -70,13 +70,13 @@ if (fix && fix.valid && fix.type === 'GGA') {
 }
 ```
 
-`GPS.Parse()` returns `false` for unsupported or structurally rejected input. A recognized sentence with a bad checksum is returned with `valid: false`.
+`GPS.Parse()` returns `false` for unsupported or structurally rejected input, including lines that arrived so corrupted that their fields cannot be read. A recognized sentence with a bad checksum is returned with `valid: false`. A sentence with a correct checksum but invalid content, such as an unknown mode letter, throws an `Error`.
 
-`gps.update()` emits recognized checksum-invalid records so applications can inspect reception errors, but does not merge them into `gps.state` or multipart TXT buffers. Both rejected and checksum-invalid input increment `state.errors`.
+`gps.update()` emits recognized checksum-invalid records so applications can inspect reception errors, but does not merge them into `gps.state` or multipart TXT buffers. Rejected input, checksum-invalid input, and sentences that throw all increment `state.errors`.
 
 ## Streaming Input
 
-`updatePartial()` buffers incomplete chunks and accepts CRLF or LF delimiters:
+`updatePartial()` buffers incomplete chunks, accepts CRLF or LF delimiters, and skips noise in front of a `$`, such as binary receiver output:
 
 ```javascript
 const gps = new GPS();
@@ -86,6 +86,8 @@ gps.on('data', record => console.log(record));
 gps.updatePartial('$GPGGA,224900.000,4832.3762,N,');
 gps.updatePartial('00903.5393,E,1,04,7.8,498.6,M,48.0,M,,0000*5E\r\n');
 ```
+
+If a sentence in a chunk throws, the remaining complete lines are still processed before the first error is re-thrown. Input that contains no line break for 64 KiB is discarded.
 
 ## Events
 
@@ -97,9 +99,11 @@ const onFix = fix => console.log(fix);
 gps.on('GGA', onFix);
 gps.off('GGA', onFix);
 gps.off('GGA'); // Remove every GGA listener.
+
+gps.once('RMC', rmc => console.log('First date:', rmc.time));
 ```
 
-`on()` and `off()` return the receiver instance for chaining.
+`on()`, `once()`, and `off()` return the receiver instance for chaining. Listeners added or removed while an event is being emitted take effect from the next sentence on.
 
 ## Receiver State
 
@@ -113,7 +117,9 @@ gps.on('data', record => {
 });
 ```
 
-Depending on the received sentences, state may contain `time`, `lat`, `lon`, `alt`, `speed`, `track`, `heading`, `fix`, dilution values, active satellite IDs, and visible satellite records. Snapshot values when historical states are needed.
+Depending on the received sentences, state may contain `time`, `lat`, `lon`, `alt`, `geoidal`, `speed`, `track`, `heading`, `fix`, `quality`, `satsUsed`, dilution values, active satellite IDs of all GNSS systems, and visible satellite records. Snapshot values when historical states are needed.
+
+Sentences such as `GGA`, `GLL`, and `GNS` carry only a time of day, so `GPS.Parse()` dates them with the current UTC day. In `gps.state`, they take the date of the preceding `RMC` or `ZDA` instead and roll over at midnight, which keeps replayed logs consistent.
 
 ## Supported Sentences
 
@@ -145,7 +151,7 @@ Blank optional numeric fields are represented as `null` rather than `NaN`.
 
 ## Geospatial Helpers
 
-Coordinates use decimal degrees. Distances are returned in kilometers and headings use compass degrees, with north at `0` and east at `90`.
+Coordinates use decimal degrees. Distances are in kilometers and headings use compass degrees, with north at `0` and east at `90`.
 
 ```javascript
 const distance = GPS.Distance(48.8566, 2.3522, 51.5074, -0.1278);
@@ -156,9 +162,24 @@ const routeLength = GPS.TotalDistance([
   { lat: 50.1109, lon: 8.6821 },
   { lat: 51.5074, lon: -0.1278 }
 ]);
+
+// The point 10 km due east of Paris
+const point = GPS.Destination(48.8566, 2.3522, 90, 10);
 ```
 
-`Distance()` uses the haversine formula on a spherical Earth model. It is suitable for navigation estimates, not survey-grade ellipsoidal geodesy.
+`Distance()` uses the haversine formula on a spherical Earth model. It is suitable for navigation estimates, not survey-grade ellipsoidal geodesy. `Destination()` is its inverse: it follows a great circle from a start point with an initial heading for a given distance.
+
+## Sending Commands
+
+`GPS.Checksum()` returns the two-digit checksum of a sentence, which receivers require for configuration commands:
+
+```javascript
+const command = '$PMTK220,1000'; // 1 Hz update rate on MediaTek receivers
+
+port.write(`${command}*${GPS.Checksum(command)}\r\n`);
+```
+
+A leading `$` or `!` and anything from `*` on are ignored.
 
 ## Browser Usage
 

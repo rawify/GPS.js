@@ -119,7 +119,7 @@ export interface GST extends SentenceBase<'GST'> {
 }
 
 export interface HDT extends SentenceBase<'HDT'> {
-  heading: number;
+  heading: number | null;
   trueNorth: boolean;
 }
 
@@ -127,6 +127,8 @@ export interface GRS extends SentenceBase<'GRS'> {
   time: Date | null;
   mode: number | null;
   res: number[];
+  systemId: number | null;
+  signalId: number | null;
 }
 
 export interface GBS extends SentenceBase<'GBS'> {
@@ -198,6 +200,8 @@ export interface GPSState {
   heading?: number | null;
   trueNorth?: boolean | null;
   fix?: '2D' | '3D' | null;
+  quality?: GGAQuality | null;
+  satsUsed?: number | null;
   hdop?: number | null;
   pdop?: number | null;
   vdop?: number | null;

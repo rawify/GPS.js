@@ -11,7 +11,12 @@ receiver.on('GGA', (fix: GPS.GGA) => {
   void latitude;
 });
 
+const quality: GPS.GGAQuality | null | undefined = receiver.state.quality;
+
+receiver.once('GRS', (record: GPS.GRS) => void record.systemId);
+
 void parsed;
+void quality;
 void distance;
 void point;
 void listener;

@@ -253,7 +253,7 @@ const tests = {
     'geoidal': 46.9,
     'hdop': 0.9,
     'lat': 48.117333333333335,
-    'lon': 113.01666666666667,
+    'lon': 11.516666666666667,
     'quality': 'fix',
     'raw': '$GPGGA,123519,4807.04,N,1131.00,E,1,8,0.9,545.9,M,46.9,M,,*45',
     'satellites': 8,
@@ -885,7 +885,9 @@ const tests = {
     ],
     "time": new Date(today + 'T11:24:23.000Z'),
     "type": "GRS",
-    "valid": true
+    "valid": true,
+    "systemId": 1,
+    "signalId": 1
   },
   '$GNGRS,112423.00,1,0.0,0.0,0.0,-6.4,-1.2,,,,,,,,1,6*7F': {
     "mode": 1,
@@ -899,7 +901,9 @@ const tests = {
     ],
     "time": new Date(today + 'T11:24:23.000Z'),
     "type": "GRS",
-    "valid": true
+    "valid": true,
+    "systemId": 1,
+    "signalId": 6
   },
   '$GNGRS,112423.00,1,-2.5,0.8,0.2,7.2,6.2,,,,,,,,2,1*5B': {
     "mode": 1,
@@ -913,7 +917,9 @@ const tests = {
     ],
     "time": new Date(today + 'T11:24:23.000Z'),
     "type": "GRS",
-    "valid": true
+    "valid": true,
+    "systemId": 2,
+    "signalId": 1
   },
   '$GNGBS,112424.00,2.5,1.5,5.4,,,,,,*5D': {
     "raw": "$GNGBS,112424.00,2.5,1.5,5.4,,,,,,*5D",
@@ -990,7 +996,7 @@ const tests = {
     "time": new Date(today + 'T09:00:37.059Z'),
   },
   '$GPGGA,033016,1227.2470,S,13050.8514,E,2,6,0.9,11.8,M,,M*4A': {
-    "age": 4,
+    "age": null,
     "alt": 11.8,
     "geoidal": null,
     "hdop": 0.9,
@@ -1005,7 +1011,7 @@ const tests = {
     "valid": true
   },
   '$GPGGA,033631,1227.2473,S,13050.8504,E,2,6,0.9,7.4,M,,M*70': {
-    "age": 70,
+    "age": null,
     "alt": 7.4,
     "geoidal": null,
     "hdop": 0.9,
@@ -1020,7 +1026,7 @@ const tests = {
     "valid": true
   },
   '$GPGGA,034030,1227.2475,S,13050.8528,E,2,6,0.9,8.1,M,,M*72': {
-    "age": 72,
+    "age": null,
     "alt": 8.1,
     "geoidal": null,
     "hdop": 0.9,

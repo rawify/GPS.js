@@ -1,7 +1,7 @@
 {
     "name": "gps",
     "title": "GPS.js",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "type": "commonjs",
     "description": "Parse NMEA 0183 GPS/GNSS sentences, streams, and navigation state in Node.js or browsers",
     "homepage": "https://raw.org/software/libraries/gps-js/",
